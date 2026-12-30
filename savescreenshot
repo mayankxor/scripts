@@ -1,7 +1,20 @@
 #!/usr/bin/env sh
 
 maim --select | xclip -selection clipboard -target image/png
-filename="$HOME/Pictures/screenshots/shot_$(date '+%B-%d-%Y-%H:%M:%S:%N').png"
+# Check if $SCREENSHOTS_DIRECTORY exists
+if [ -z "${SCREENSHOTS_DIRECTORY+x}" ]; then
+  export SCREENSHOTS_DIRECTORY="$HOME/Pictures/screenshots" # Fallback
+fi
+
+if [ ! -d "$SCREENSHOTS_DIRECTORY" ]; then
+  err=$(mkdir "$SCREENSHOTS_DIRECTORY" --parents 2>&1) || {
+    status=$?
+  notify-send "Could not create screenshots directory" "mkdir failed (status $status): $err" >&2
+  exit "$status"
+  }
+fi
+
+filename="$SCREENSHOTS_DIRECTORY/shot_$(date '+%B-%d-%Y-%H:%M:%S:%N').png"
 xclip -selection clipboard -target image/png -o > "$filename"
 responsedunst=$(dunstify --action="open,open" "Screenshot copied and saved")
 case "$responsedunst" in
